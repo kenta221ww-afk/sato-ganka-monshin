@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>問診票｜佐藤眼科</title>
+<style>
+  :root{
+    --primary:#3b6188;
+    --primary-dark:#2a4763;
+    --primary-light:#eaf0f5;
+    --ink:#3e3a39;
+    --text:#1a1a1a;
+    --sub:#5a6663;
+    --border:#d9dfe3;
+    --bg:#f4f6f7;
+    --danger:#d64545;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  html, body{
+    overflow-x:hidden;
+    overscroll-behavior-x:none;
+    width:100%;
+  }
+  body{
+    margin:0;
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+    font-size:14px;
+    padding-bottom:40px;
+  }
+  .sheet{max-width:640px;margin:0 auto;padding:0 12px;overflow-x:hidden;}
+  header.top{
+    background:#fff;
+    color:var(--text);
+    padding:16px 16px 14px;
+    text-align:center;
+    border-radius:0 0 14px 14px;
+    margin-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  header.top .brand{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;}
+  header.top .clinic-logo{height:20px;width:auto;display:block;}
+  header.top .clinic{font-size:.85rem;font-weight:700;letter-spacing:.06em;color:var(--primary-dark);}
+  header.top h1{margin:2px 0 0;font-size:1.2rem;color:var(--text);}
+  header.top p{margin:0;font-size:.8rem;color:var(--sub);}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 13px;
+    margin-bottom:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,.04);
+    overflow-x:hidden;
+  }
+  .card-title{
+    font-size:1rem;font-weight:700;color:var(--primary-dark);
+    margin:0 0 4px;
+    padding-bottom:8px;
+    border-bottom:2px solid var(--primary-light);
+  }
+  .card-note{font-size:.78rem;color:var(--sub);margin:4px 0 8px;}
+  .req{color:var(--danger);font-size:.72rem;font-weight:700;margin-left:4px;}
+
+  label.field{display:block;margin-bottom:10px;}
+  label.field .flabel{display:block;font-weight:600;margin-bottom:4px;font-size:.85rem;}
+  input[type=text], input[type=tel], input[type=number], select, textarea{
+    width:100%;
+    font-size:.92rem;
+    padding:9px 9px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#fbfdfc;
+    font-family:inherit;
+    color:var(--text);
+  }
+  textarea{resize:vertical;min-height:44px;}
+  input:focus, select:focus, textarea:focus{
+    outline:2px solid var(--primary);
+    background:#fff;
+  }
+  .row2{display:flex;gap:8px;flex-wrap:wrap;}
+  .row2 > *{flex:1;min-width:120px;}
+
+  .gender-group{display:flex;gap:8px;margin-top:4px;}
+  .dob-group{display:flex;gap:4px;align-items:center;flex-wrap:nowrap;}
+  .dob-group select, .dob-group input{width:auto;flex:0 0 auto;padding:8px 2px;font-size:.88rem;text-align:center;}
+  .dob-group select[name="era"]{width:56px;padding-left:4px;}
+  .dob-group input[name="dobYear"]{width:34px;padding-left:2px;padding-right:2px;}
+  .dob-group #dobMonth, .dob-group #dobDay{width:40px;}
+  .dob-group span{font-size:.76rem;color:var(--sub);flex:0 0 auto;}
+  .dob-group input[type=number]::-webkit-inner-spin-button,
+  .dob-group input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  .dob-group input[type=number]{-moz-appearance:textfield;}
+
+  /* option rows (checkbox / radio) */
+  .option-row{
+    display:flex;align-items:center;gap:9px;
+    padding:8px 6px;
+    border-radius:10px;
+    border:1px solid transparent;
+    cursor:pointer;
+  }
+  .option-row:active{background:var(--primary-light);}
+  .option-row.is-checked{background:var(--primary-light);border-color:var(--primary);}
+  .option-row input[type=checkbox], .option-row input[type=radio]{
+    width:20px;height:20px;flex-shrink:0;accent-color:var(--primary);
+  }
+  .option-row .label-text{font-size:.9rem;font-weight:500;flex:1;}
+  .option-row .label-text.nowrap-item{white-space:nowrap;font-size:.82rem;}
+
+  .detail-field{
+    display:none;
+    margin:2px 0 8px 36px;
+    padding:8px 10px;
+    background:var(--primary-light);
+    border-radius:9px;
+  }
+  .detail-field.show{display:block;}
+  .detail-field .flabel{font-size:.78rem;font-weight:600;margin-bottom:3px;display:block;color:var(--primary-dark);}
+
+  .symptom-item{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:6px 6px 8px;
+    margin-bottom:6px;
+  }
+  .symptom-item.is-checked{background:var(--primary-light);border-color:var(--primary);}
+  .symptom-sub{
+    display:flex;flex-wrap:wrap;gap:8px 14px;
+    margin:6px 4px 2px 32px;
+    font-size:.8rem;
+    align-items:center;
+  }
+  .symptom-sub.hidden{display:none;}
+  .side-group{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .side-group label{display:flex;align-items:center;gap:3px;font-size:.8rem;}
+  .side-group input{width:16px;height:16px;accent-color:var(--primary);}
+  .mini-field{display:flex;align-items:center;gap:5px;}
+  .mini-field input{width:80px;padding:6px;font-size:.82rem;}
+  .mini-field.rank input{width:48px;text-align:center;}
+
+  .hint{font-size:.76rem;color:var(--sub);background:#fff8e6;border:1px solid #f0e2b5;padding:7px 9px;border-radius:9px;margin-bottom:10px;}
+
+  .actions{
+    display:flex;flex-direction:column;gap:8px;
+    margin:16px 0 8px;
+  }
+  button{
+    font-size:.98rem;font-weight:700;
+    padding:12px 10px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  #reviewBtn, #submitBtn{background:var(--primary);color:#fff;box-shadow:0 3px 8px rgba(45,106,149,.3);}
+  #reviewBtn:active, #submitBtn:active{background:var(--primary-dark);}
+  #backBtn{background:#fff;color:var(--primary-dark);border:1px solid var(--primary);}
+  #printBtn{background:#fff;color:var(--primary-dark);border:2px solid var(--primary);}
+  .print-help{font-size:.76rem;color:var(--sub);text-align:center;margin-top:-4px;}
+
+  .info-box{
+    background:#eef6fb;border:1px solid #cfe3ef;border-radius:10px;
+    padding:10px 12px;font-size:.78rem;color:#2a4a5c;margin-bottom:14px;
+    white-space:pre-line;
+  }
+  .thanks{text-align:center;font-weight:600;color:var(--primary-dark);margin:14px 0;font-size:.9rem;}
+  .saved-note{
+    position:fixed;bottom:14px;left:50%;transform:translateX(-50%);
+    background:var(--primary-dark);color:#fff;padding:7px 16px;border-radius:20px;
+    font-size:.78rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:50;
+  }
+  .saved-note.show{opacity:.92;}
+
+  /* review / summary screen */
+  #reviewScreen{display:none;}
+  body.reviewing #formFields{display:none;}
+  body.reviewing #preReviewActions{display:none;}
+  body.reviewing #reviewScreen{display:block;}
+  .summary-block{margin-bottom:12px;}
+  .summary-block h3{font-size:.88rem;color:var(--primary-dark);border-bottom:1px solid var(--border);padding-bottom:5px;margin:0 0 6px;}
+  .summary-row{display:flex;gap:8px;padding:4px 0;font-size:.84rem;border-bottom:1px dashed var(--border);flex-wrap:wrap;}
+  .summary-row:last-child{border-bottom:none;}
+  .s-label{flex:0 0 38%;color:var(--sub);font-weight:600;}
+  .s-value{flex:1;word-break:break-word;min-width:110px;}
+  .summary-narrative{font-size:.88rem;margin:0 0 6px;line-height:1.7;}
+  #submitSuccess{display:none;text-align:center;padding:16px 12px;}
+  #submitSuccess .ok-title{font-size:1.05rem;font-weight:700;color:var(--primary-dark);margin-bottom:5px;}
+  #submitNotice{display:none;background:#fff8e6;border:1px solid #f0e2b5;border-radius:10px;padding:12px;font-size:.82rem;color:#6b5a1e;margin-top:4px;text-align:center;}
+  #submitNotice.show{display:block;}
+
+  @page{ size: A4 portrait; margin: 10mm; }
+  @media print{
+    html, body{background:#fff;padding-bottom:0;height:auto;}
+    .no-print{display:none !important;}
+    .sheet{max-width:none;padding:0;}
+    header.top{background:#fff !important;border:none;border-bottom:1px solid #999;padding:0 0 6px;margin-bottom:8px;border-radius:0;}
+    header.top .clinic-logo{height:16px;}
+    header.top .clinic{font-size:.75rem;}
+    header.top h1{font-size:1rem;}
+    .card, #summaryCard{box-shadow:none;border:none;padding:0;margin-bottom:0;break-inside:avoid;}
+    .saved-note{display:none;}
+    #formFields{display:none !important;}
+    #preReviewActions{display:none !important;}
+    #reviewScreen{display:block !important;}
+    body.reviewing #reviewScreen{display:block !important;}
+    .review-actions{display:none !important;}
+    body{font-size:10.5px;}
+    .summary-block{margin-bottom:7px;}
+    .summary-block h3{font-size:.86rem;padding-bottom:3px;margin:0 0 4px;}
+    .summary-row{padding:2px 0;font-size:.78rem;}
+    .summary-narrative{font-size:.82rem;line-height:1.5;margin:0 0 4px;}
+    .card-note{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="top">
+    <div class="brand">
+      <img class="clinic-logo" src="logo.png" alt="" onerror="this.style.display='none'">
+      <span class="clinic">佐藤眼科</span>
+    </div>
+    <h1>問診票</h1>
+  </header>
+
+  <form id="form">
+
+    <div id="formFields">
+
+    <!-- 1. 基本情報 -->
+    <section class="card">
+      <div class="card-title">1. 基本情報</div>
+
+      <label class="field">
+        <span class="flabel">ふりがな</span>
+        <input type="text" name="furigana" placeholder="やまだ たろう">
+      </label>
+
+      <label class="field">
+        <span class="flabel">お名前<span class="req">必須</span></span>
+        <input type="text" name="name" placeholder="山田 太郎">
+      </label>
+
+      <div class="field">
+        <span class="flabel">性別</span>
+        <div class="gender-group">
+          <label class="option-row" style="flex:1;"><input type="radio" name="gender" value="男"><span class="label-text">男</span></label>
+          <label class="option-row" style="flex:1;"><input type="radio" name="gender" value="女"><span class="label-text">女</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="flabel">生年月日<span class="req">必須</span></span>
+        <div class="dob-group">
+          <select name="era">
+            <option value="">元号</option>
+            <option value="令和">令和</option>
+            <option value="平成">平成</option>
+            <option value="昭和">昭和</option>
+            <option value="大正">大正</option>
+          </select>
+          <input type="number" name="dobYear" placeholder="年" min="1" max="99" inputmode="numeric">
+          <span>年</span>
+          <select name="dobMonth" id="dobMonth"><option value="">月</option></select>
+          <span>月</span>
+          <select name="dobDay" id="dobDay"><option value="">日</option></select>
+          <span>日</span>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="flabel">郵便番号<span style="font-weight:400;color:var(--sub);">（ハイフンなしで入力すると住所が自動入力されます）</span></span>
+        <input type="text" name="zip" id="zipInput" placeholder="8600806" inputmode="numeric" autocomplete="postal-code" maxlength="7">
+        <span id="zipStatus" style="display:block;font-size:.8rem;margin-top:4px;color:var(--sub);"></span>
+      </label>
+
+      <label class="field">
+        <span class="flabel">都道府県</span>
+        <select name="prefecture" id="prefecture"><option value="">選択してください</option></select>
+      </label>
+
+      <label class="field">
+        <span class="flabel">市区町村・番地・建物名</span>
+        <textarea name="addressDetail" rows="2" placeholder="〇〇市〇〇町1-2-3　〇〇マンション101"></textarea>
+      </label>
+
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">電話番号（自宅）</span>
+          <input type="tel" name="phoneHome" placeholder="096-000-0000">
+        </label>
+        <label class="field">
+          <span class="flabel">電話番号（携帯）</span>
+          <input type="tel" name="phoneMobile" placeholder="090-0000-0000">
+        </label>
+      </div>
+    </section>
+
+    <!-- 2. 現在の症状 -->
+    <section class="card">
+      <div class="card-title">2. 現在の症状など</div>
+      <p class="card-note">複数選択できます。当てはまる症状の部位（右・左・両目）と、いつ頃からかをご記入ください。</p>
+      <div class="hint">症状が複数ある場合は「順位」欄につらい順に数字（1・2・3…）をご記入ください。</div>
+
+      <div id="symptomList"></div>
+
+      <div class="option-row" data-toggle-target="detail-symptomOther"><input type="checkbox" name="symptomOtherCheck"><span class="label-text">その他</span></div>
+      <div class="detail-field" id="detail-symptomOther">
+        <span class="flabel">症状の内容</span>
+        <input type="text" name="symptomOtherText">
+        <div class="symptom-sub" style="margin-left:0;">
+          <div class="side-group">
+            <label><input type="radio" name="symptomOther_side" value="右">右</label>
+            <label><input type="radio" name="symptomOther_side" value="左">左</label>
+            <label><input type="radio" name="symptomOther_side" value="両目">両目</label>
+          </div>
+          <div class="mini-field"><span>いつ頃から</span><input type="text" name="symptomOther_since" placeholder="例：3日前"></div>
+        </div>
+      </div>
+
+      <div class="option-row"><input type="checkbox" name="checkupAbnormal"><span class="label-text">検診で異常を指摘された</span></div>
+      <div class="option-row"><input type="checkbox" name="secondOpinionSymptom"><span class="label-text">セカンドオピニオン希望</span></div>
+      <div class="option-row"><input type="checkbox" name="wantSurgery"><span class="label-text">手術希望</span></div>
+      <div class="option-row"><input type="checkbox" name="wantTransfer"><span class="label-text">転院希望</span></div>
+      <div class="option-row"><input type="checkbox" name="wantICL"><span class="label-text">ICL・IPCL・LASIKの適応検査</span></div>
+    </section>
+
+    <!-- 3. 紹介・セカンドオピニオン / 既往眼疾患 -->
+    <section class="card">
+      <div class="card-title">3. 他院からの紹介・セカンドオピニオン</div>
+      <p class="card-note">該当する方のみお答えください。</p>
+
+      <div class="option-row" data-toggle-target="detail-referral"><input type="checkbox" name="referralCheck"><span class="label-text">他の医療機関からの紹介状持参あり</span></div>
+      <div class="detail-field" id="detail-referral">
+        <span class="flabel">病院名</span>
+        <input type="text" name="referralHospital">
+      </div>
+
+      <div class="option-row" data-toggle-target="detail-secondOpinion"><input type="checkbox" name="secondOpinionCheck"><span class="label-text">セカンドオピニオン</span></div>
+      <div class="detail-field" id="detail-secondOpinion">
+        <div class="row2">
+          <label class="field"><span class="flabel">いつ頃まで通院していたか</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" name="secondOpinionYear" placeholder="年" style="width:70px;">
+              <span>年</span>
+              <input type="text" name="secondOpinionMonth" placeholder="月" style="width:60px;">
+              <span>月頃</span>
+            </div>
+          </label>
+        </div>
+        <label class="field"><span class="flabel">病院名</span><input type="text" name="secondOpinionHospital"></label>
+      </div>
+
+      <p class="card-note" style="margin-top:14px;">診断されている目の病気にチェックを入れてください。</p>
+      <div class="option-row"><input type="checkbox" name="dz_cataract"><span class="label-text">白内障</span></div>
+      <div class="option-row"><input type="checkbox" name="dz_glaucoma"><span class="label-text">緑内障</span></div>
+      <div class="option-row"><input type="checkbox" name="dz_ptosis"><span class="label-text">眼瞼下垂</span></div>
+      <div class="option-row"><input type="checkbox" name="dz_amd"><span class="label-text">加齢黄斑変性</span></div>
+      <div class="option-row"><input type="checkbox" name="dz_strabismus"><span class="label-text">斜視・弱視</span></div>
+      <div class="option-row"><input type="checkbox" name="dz_epiphora"><span class="label-text">流涙</span></div>
+      <div class="option-row"><input type="checkbox" name="dz_dryeye"><span class="label-text">ドライアイ</span></div>
+      <div class="option-row" data-toggle-target="detail-dzRetina"><input type="checkbox" name="dz_retinaCheck"><span class="label-text">網膜の病気</span></div>
+      <div class="detail-field" id="detail-dzRetina"><span class="flabel">病名・詳細</span><input type="text" name="dz_retinaText"></div>
+      <div class="option-row" data-toggle-target="detail-dzOther"><input type="checkbox" name="dz_otherCheck"><span class="label-text">その他</span></div>
+      <div class="detail-field" id="detail-dzOther"><span class="flabel">詳細</span><input type="text" name="dz_otherText"></div>
+    </section>
+
+    <!-- 4. 本日の検査希望 -->
+    <section class="card">
+      <div class="card-title">4. 本日の検査希望</div>
+      <p class="card-note">症状のみの検査を希望ですか？眼科一般検査も希望されますか？</p>
+      <div class="option-row"><input type="checkbox" name="examSymptomOnly"><span class="label-text">症状のみの検査希望</span></div>
+      <div class="option-row"><input type="checkbox" name="examGeneral"><span class="label-text">眼科一般検査も希望（視力や、眼底の病気がないか調べることができます）</span></div>
+    </section>
+
+    <!-- 5. 全身疾患 -->
+    <section class="card">
+      <div class="card-title">5. 全身疾患の有無</div>
+      <p class="card-note">該当するものにチェックしてください。</p>
+
+      <div class="option-row"><input type="checkbox" name="sys_none" id="sys_none"><span class="label-text">なし</span></div>
+      <div class="option-row" data-group="systemic" data-toggle-target="detail-diabetes"><input type="checkbox" name="sys_diabetes" data-group="systemic"><span class="label-text">糖尿病</span></div>
+      <div class="detail-field" id="detail-diabetes"><span class="flabel">HbA1c（分かれば）</span><input type="text" name="hba1c" placeholder="例：6.5"><span style="margin-left:4px;">％</span></div>
+      <div class="option-row" data-group="systemic"><input type="checkbox" name="sys_hypertension" data-group="systemic"><span class="label-text">高血圧</span></div>
+      <div class="option-row" data-group="systemic"><input type="checkbox" name="sys_stroke" data-group="systemic"><span class="label-text">脳血管障害</span></div>
+      <div class="option-row" data-group="systemic" data-toggle-target="detail-sysOther"><input type="checkbox" name="sys_otherCheck" data-group="systemic"><span class="label-text">その他</span></div>
+      <div class="detail-field" id="detail-sysOther"><span class="flabel">詳細</span><input type="text" name="sys_otherText"></div>
+    </section>
+
+    <!-- 6. 点眼薬 -->
+    <section class="card">
+      <div class="card-title">6. 現在使用中の点眼薬（目薬）</div>
+      <div class="option-row" data-radio-group="eyedrop"><input type="radio" name="eyedrop" value="なし"><span class="label-text">なし</span></div>
+      <div class="option-row" data-radio-group="eyedrop" data-toggle-target="detail-eyedrop"><input type="radio" name="eyedrop" value="あり"><span class="label-text">あり</span></div>
+      <div class="detail-field" id="detail-eyedrop"><span class="flabel">点眼薬の名前</span><input type="text" name="eyedropName"></div>
+    </section>
+
+    <!-- 7. アレルギー -->
+    <section class="card">
+      <div class="card-title">7. アレルギーの有無</div>
+      <div class="option-row" data-radio-group="allergy"><input type="radio" name="allergy" value="なし"><span class="label-text">なし</span></div>
+      <div class="option-row" data-radio-group="allergy" data-toggle-target="detail-allergy"><input type="radio" name="allergy" value="あり"><span class="label-text">あり</span></div>
+      <div class="detail-field" id="detail-allergy"><span class="flabel">アレルギー内容</span><input type="text" name="allergyText"></div>
+    </section>
+
+    <!-- 8. コンタクトレンズ -->
+    <section class="card">
+      <div class="card-title">8. コンタクトレンズを本日装用していますか？</div>
+      <div class="option-row"><input type="radio" name="contactToday" value="いいえ"><span class="label-text">いいえ</span></div>
+      <div class="option-row"><input type="radio" name="contactToday" value="はい"><span class="label-text">はい</span></div>
+    </section>
+
+    <!-- 9. 妊娠 -->
+    <section class="card">
+      <div class="card-title">9. 妊娠もしくは妊娠の可能性はありますか？</div>
+      <div class="option-row" data-radio-group="pregnant"><input type="radio" name="pregnant" value="いいえ"><span class="label-text">いいえ</span></div>
+      <div class="option-row" data-radio-group="pregnant" data-toggle-target="detail-pregnant"><input type="radio" name="pregnant" value="はい"><span class="label-text">はい</span></div>
+      <div class="detail-field" id="detail-pregnant"><span class="flabel">現在妊娠</span><input type="text" name="pregnantMonths" style="width:80px;display:inline-block;"><span style="margin-left:6px;">ヶ月</span></div>
+      <div class="option-row"><input type="checkbox" name="breastfeeding"><span class="label-text">授乳中</span></div>
+    </section>
+
+    <!-- 10. 受診のきっかけ -->
+    <section class="card">
+      <div class="card-title">10. 当院受診のきっかけ（理由）</div>
+      <p class="card-note">複数選択できます。</p>
+      <div class="option-row"><input type="checkbox" name="ref_hospital"><span class="label-text">病院からの紹介</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_access"><span class="label-text">アクセスが良い</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_family"><span class="label-text">家族・友人からの勧め</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_near"><span class="label-text">自宅・職場が近いから</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_website"><span class="label-text">ホームページ</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_instagram"><span class="label-text">インスタグラム</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_magazine"><span class="label-text nowrap-item">地域広報誌（リビング熊本、すぱいす）</span></div>
+      <div class="option-row"><input type="checkbox" name="ref_radio"><span class="label-text">ラジオ</span></div>
+      <div class="option-row" data-toggle-target="detail-refOther"><input type="checkbox" name="ref_otherCheck"><span class="label-text">その他</span></div>
+      <div class="detail-field" id="detail-refOther"><span class="flabel">詳細</span><input type="text" name="ref_otherText"></div>
+    </section>
+
+    <!-- 11. 交通手段 -->
+    <section class="card">
+      <div class="card-title">11. 来院の交通手段</div>
+      <div class="option-row"><input type="checkbox" name="tr_walk"><span class="label-text">徒歩</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_bike"><span class="label-text">自転車</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_car"><span class="label-text">自家用車</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_bus"><span class="label-text">バス</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_jr"><span class="label-text">JR</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_tram"><span class="label-text">市電</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_shinkansen"><span class="label-text">新幹線</span></div>
+      <div class="option-row"><input type="checkbox" name="tr_taxi"><span class="label-text">タクシー</span></div>
+      <div class="option-row" data-toggle-target="detail-trOther"><input type="checkbox" name="tr_otherCheck"><span class="label-text">その他</span></div>
+      <div class="detail-field" id="detail-trOther"><span class="flabel">詳細</span><input type="text" name="tr_otherText"></div>
+    </section>
+
+    <p class="thanks">ご記入ありがとうございました。受付スタッフにお知らせください。</p>
+
+    <div class="info-box">当院はマイナンバーカードを用いて診療情報を取得・活用することにより、質の高い医療の提供に努めています。正確な情報を取得・活用するため、マイナ保険証の利用にご協力をお願いいたします。
+◆初診時　医療情報取得加算　・・1点
+◆再診時　医療情報取得加算　・・1点（3月に1回に限り算定）</div>
+
+    </div><!-- /formFields -->
+
+    <div class="actions no-print" id="preReviewActions">
+      <button type="button" id="reviewBtn">入力内容の確認へ</button>
+    </div>
+
+    <div id="reviewScreen">
+      <section class="card" id="summaryCard">
+        <div class="card-title">入力内容のご確認</div>
+        <p class="card-note">内容をご確認のうえ、修正がなければ下のボタンから保存・送信してください。</p>
+        <div id="summaryContent"></div>
+      </section>
+
+      <div class="actions no-print review-actions">
+        <button type="button" id="backBtn">戻って修正する</button>
+        <button type="button" id="printBtn">PDFとして保存する</button>
+        <p class="print-help">ボタンを押すと印刷画面が開きます。「PDFに保存」または「プリンタ」で<br>「PDFとして保存」を選ぶと保存できます。</p>
+        <button type="button" id="submitBtn">入力内容を送信する</button>
+      </div>
+
+      <div id="submitSuccess" class="no-print">
+        <div class="ok-title">送信が完了しました</div>
+        <p>ご記入ありがとうございました。受付にお越しの際はスタッフにお声がけください。</p>
+      </div>
+
+      <div id="submitNotice" class="no-print"></div>
+    </div>
+
+  </form>
+</div>
+
+<div class="saved-note" id="savedNote">入力内容を保存しました</div>
+
+<script>
+(function(){
+  // ---- build symptom list ----
+  const symptomDefs = [
+    ["symptom1","見えにくい"],
+    ["symptom2","かすむ"],
+    ["symptom3","まぶしい"],
+    ["symptom4","黒いものがみえる"],
+    ["symptom5","痛い"],
+    ["symptom6","かゆい"],
+    ["symptom7","乾燥"],
+    ["symptom8","涙が出る"],
+    ["symptom9","充血する"],
+    ["symptom10","目やにが出る"],
+    ["symptom11","まぶたが下がる"]
+  ];
+  const list = document.getElementById('symptomList');
+  symptomDefs.forEach(([key,label])=>{
+    const item = document.createElement('div');
+    item.className = 'symptom-item';
+    item.innerHTML = `
+      <div class="option-row" style="padding:6px 4px;">
+        <input type="checkbox" name="${key}_check">
+        <span class="label-text">${label}</span>
+      </div>
+      <div class="symptom-sub hidden">
+        <div class="side-group">
+          <label><input type="radio" name="${key}_side" value="右">右</label>
+          <label><input type="radio" name="${key}_side" value="左">左</label>
+          <label><input type="radio" name="${key}_side" value="両目">両目</label>
+        </div>
+        <div class="mini-field"><span>いつ頃から</span><input type="text" name="${key}_since" placeholder="例：1週間前"></div>
+        <div class="mini-field rank"><span>順位</span><input type="number" name="${key}_rank" min="1" max="12"></div>
+      </div>`;
+    list.appendChild(item);
+    const cb = item.querySelector(`input[name="${key}_check"]`);
+    const sub = item.querySelector('.symptom-sub');
+    cb.addEventListener('change', ()=>{
+      sub.classList.toggle('hidden', !cb.checked);
+      item.classList.toggle('is-checked', cb.checked);
+    });
+  });
+
+  // ---- month/day/prefecture selects ----
+  const dobMonth = document.getElementById('dobMonth');
+  for(let m=1;m<=12;m++){ const o=document.createElement('option'); o.value=m; o.textContent=m; dobMonth.appendChild(o); }
+  const dobDay = document.getElementById('dobDay');
+  for(let d=1;d<=31;d++){ const o=document.createElement('option'); o.value=d; o.textContent=d; dobDay.appendChild(o); }
+
+  const prefectures = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+  const pref = document.getElementById('prefecture');
+  prefectures.forEach(p=>{ const o=document.createElement('option'); o.value=p; o.textContent=p; pref.appendChild(o); });
+
+  // ---- zip code (no hyphen) -> address auto-fill ----
+  const zipInput = document.getElementById('zipInput');
+  const zipStatus = document.getElementById('zipStatus');
+  const addressDetailEl = document.querySelector('textarea[name="addressDetail"]');
+  let zipLookupTimer = null;
+
+  zipInput.addEventListener('input', ()=>{
+    const digits = zipInput.value.replace(/[^0-9]/g, '').slice(0,7);
+    zipInput.value = digits;
+    clearTimeout(zipLookupTimer);
+    if(digits.length === 7){
+      zipStatus.textContent = '住所を検索中…';
+      zipLookupTimer = setTimeout(()=>lookupZip(digits), 300);
+    } else {
+      zipStatus.textContent = '';
+    }
+  });
+
+  function lookupZip(digits){
+    fetch(`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${digits}`)
+      .then(res => res.json())
+      .then(data => {
+        if(data.status === 200 && data.results && data.results.length){
+          const r = data.results[0];
+          pref.value = r.address1;
+          pref.dispatchEvent(new Event('change'));
+          const town = `${r.address2}${r.address3}`;
+          if(!addressDetailEl.value.trim()){
+            addressDetailEl.value = town;
+          }
+          addressDetailEl.dispatchEvent(new Event('change'));
+          addressDetailEl.focus();
+          addressDetailEl.setSelectionRange(addressDetailEl.value.length, addressDetailEl.value.length);
+          zipStatus.textContent = '住所を自動入力しました（番地・建物名を続けてご入力ください）';
+        } else {
+          zipStatus.textContent = '該当する住所が見つかりませんでした。手動でご入力ください。';
+        }
+      })
+      .catch(()=>{
+        zipStatus.textContent = '住所の自動取得に失敗しました。手動でご入力ください。';
+      });
+  }
+
+  // ---- generic toggle-detail (checkbox/radio reveals a field) ----
+  document.querySelectorAll('[data-toggle-target]').forEach(row=>{
+    const targetId = row.getAttribute('data-toggle-target');
+    const target = document.getElementById(targetId);
+    const input = row.querySelector('input');
+    input.addEventListener('change', ()=> target.classList.toggle('show', input.checked));
+  });
+
+  // ---- radio-group option-row highlight ----
+  document.querySelectorAll('[data-radio-group]').forEach(row=>{
+    const input = row.querySelector('input');
+    input.addEventListener('change', ()=>{
+      document.querySelectorAll(`[data-radio-group="${row.getAttribute('data-radio-group')}"]`)
+        .forEach(r=>r.classList.remove('is-checked'));
+      row.classList.add('is-checked');
+    });
+  });
+
+  // ---- generic checkbox option-row highlight ----
+  document.querySelectorAll('.option-row').forEach(row=>{
+    const input = row.querySelector('input');
+    if(input.type === 'checkbox' && !row.hasAttribute('data-radio-group')){
+      input.addEventListener('change', ()=> row.classList.toggle('is-checked', input.checked));
+    }
+  });
+
+  // ---- systemic disease "なし" mutual exclusion ----
+  const noneBox = document.getElementById('sys_none');
+  const groupBoxes = document.querySelectorAll('input[data-group="systemic"]');
+  noneBox.addEventListener('change', ()=>{
+    if(noneBox.checked){
+      groupBoxes.forEach(b=>{ b.checked=false; b.dispatchEvent(new Event('change')); });
+    }
+    noneBox.closest('.option-row').classList.toggle('is-checked', noneBox.checked);
+  });
+  groupBoxes.forEach(b=>{
+    b.addEventListener('change', ()=>{
+      if(b.checked){ noneBox.checked=false; noneBox.closest('.option-row').classList.remove('is-checked'); }
+    });
+  });
+
+  // ---- autosave to localStorage ----
+  const form = document.getElementById('form');
+  const STORAGE_KEY = 'sato_ganka_monshinhyo_v1';
+  let saveTimer = null;
+  const savedNote = document.getElementById('savedNote');
+
+  function collectData(){
+    const data = {};
+    form.querySelectorAll('input, select, textarea').forEach(el=>{
+      if(!el.name) return;
+      if(el.type === 'checkbox') data[el.name] = el.checked;
+      else if(el.type === 'radio'){ if(el.checked) data[el.name] = el.value; }
+      else data[el.name] = el.value;
+    });
+    return data;
+  }
+  function applyData(data){
+    form.querySelectorAll('input, select, textarea').forEach(el=>{
+      if(!el.name || !(el.name in data)) return;
+      if(el.type === 'checkbox') el.checked = !!data[el.name];
+      else if(el.type === 'radio'){ el.checked = (el.value === data[el.name]); }
+      else el.value = data[el.name];
+      el.dispatchEvent(new Event('change'));
+    });
+  }
+  function showSaved(){
+    savedNote.classList.add('show');
+    clearTimeout(showSaved._t);
+    showSaved._t = setTimeout(()=>savedNote.classList.remove('show'), 1200);
+  }
+  form.addEventListener('input', ()=>{
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(()=>{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData()));
+      showSaved();
+    }, 500);
+  });
+  form.addEventListener('change', ()=>{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectData()));
+  });
+
+  try{
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) applyData(JSON.parse(saved));
+  }catch(e){}
+
+  // ---- summary / review screen ----
+  const dzLabels = {
+    dz_cataract:'白内障', dz_glaucoma:'緑内障', dz_ptosis:'眼瞼下垂', dz_amd:'加齢黄斑変性',
+    dz_strabismus:'斜視・弱視', dz_epiphora:'流涙', dz_dryeye:'ドライアイ'
+  };
+  const refLabels = {
+    ref_hospital:'病院からの紹介', ref_access:'アクセスが良い', ref_family:'家族・友人からの勧め',
+    ref_near:'自宅・職場が近いから', ref_website:'ホームページ', ref_instagram:'インスタグラム',
+    ref_magazine:'地域広報誌（リビング熊本、すぱいす）', ref_radio:'ラジオ'
+  };
+  const trLabels = {
+    tr_walk:'徒歩', tr_bike:'自転車', tr_car:'自家用車', tr_bus:'バス', tr_jr:'JR',
+    tr_tram:'市電', tr_shinkansen:'新幹線', tr_taxi:'タクシー'
+  };
+
+  function esc(s){ return (s===undefined||s===null?'':s).toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function renderSection(title, lines){
+    const body = lines.length
+      ? lines.map(l=>`<div class="summary-row"><span class="s-label">${esc(l.label)}</span><span class="s-value">${esc(l.value)}</span></div>`).join('')
+      : `<div class="summary-row"><span class="s-value" style="color:var(--sub);">回答なし</span></div>`;
+    return `<div class="summary-block"><h3>${esc(title)}</h3>${body}</div>`;
+  }
+
+  // Build a short natural-language sentence from the checked symptoms,
+  // grouping by eye side then by onset time (e.g. "右目は昨日から見えにくい、痛い。")
+  function buildSymptomNarrative(d){
+    const bySide = {};
+    const addItem = (side, since, rank, label)=>{
+      const key = side || '';
+      (bySide[key] = bySide[key] || []).push({label, since: since||'', rank: rank?parseInt(rank,10):999});
+    };
+    symptomDefs.forEach(([key,label])=>{
+      if(d[key+'_check']) addItem(d[key+'_side'], d[key+'_since'], d[key+'_rank'], label);
+    });
+    if(d.symptomOtherCheck && d.symptomOtherText){
+      addItem(d.symptomOther_side, d.symptomOther_since, null, d.symptomOtherText);
+    }
+    const sideOrder = ['両目','右','左',''];
+    const sentences = [];
+    sideOrder.forEach(side=>{
+      const items = bySide[side];
+      if(!items || !items.length) return;
+      const bySince = {};
+      items.forEach(it=>{ (bySince[it.since] = bySince[it.since] || []).push(it); });
+      const clauses = Object.keys(bySince).map(since=>{
+        const labels = bySince[since].sort((a,b)=>a.rank-b.rank).map(x=>x.label);
+        const labelStr = labels.join('、');
+        return since ? `${since}から${labelStr}` : labelStr;
+      });
+      let prefix = '';
+      if(side === '両目') prefix = '両目は';
+      else if(side === '右') prefix = '右目は';
+      else if(side === '左') prefix = '左目は';
+      sentences.push(`${prefix}${clauses.join('、')}。`);
+    });
+    return sentences.join('');
+  }
+
+  function renderSymptomSection(d){
+    const narrative = buildSymptomNarrative(d);
+    const flags = [];
+    if(d.checkupAbnormal) flags.push('検診で異常を指摘');
+    if(d.secondOpinionSymptom) flags.push('セカンドオピニオン希望');
+    if(d.wantSurgery) flags.push('手術希望');
+    if(d.wantTransfer) flags.push('転院希望');
+    if(d.wantICL) flags.push('ICL・IPCL・LASIKの適応検査');
+
+    let body = '';
+    if(narrative){
+      body += `<p class="summary-narrative">${esc(narrative)}</p>`;
+    } else if(!flags.length){
+      body += `<div class="summary-row"><span class="s-value" style="color:var(--sub);">回答なし</span></div>`;
+    }
+    if(flags.length){
+      body += `<div class="summary-row"><span class="s-label">その他</span><span class="s-value">${esc(flags.join('、'))}</span></div>`;
+    }
+    return `<div class="summary-block"><h3>2. 現在の症状など</h3>${body}</div>`;
+  }
+
+  function buildSummary(){
+    const d = collectData();
+    const out = [];
+
+    const dobParts = [];
+    if(d.era) dobParts.push(d.era);
+    if(d.dobYear) dobParts.push(d.dobYear+'年');
+    if(d.dobMonth) dobParts.push(d.dobMonth+'月');
+    if(d.dobDay) dobParts.push(d.dobDay+'日');
+    const basicLines = [];
+    if(d.furigana) basicLines.push({label:'ふりがな', value:d.furigana});
+    if(d.name) basicLines.push({label:'お名前', value:d.name});
+    if(d.gender) basicLines.push({label:'性別', value:d.gender});
+    if(dobParts.length) basicLines.push({label:'生年月日', value:dobParts.join('')});
+    if(d.zip) basicLines.push({label:'郵便番号', value:d.zip});
+    if(d.prefecture) basicLines.push({label:'都道府県', value:d.prefecture});
+    if(d.addressDetail) basicLines.push({label:'住所', value:d.addressDetail});
+    if(d.phoneHome) basicLines.push({label:'電話番号（自宅）', value:d.phoneHome});
+    if(d.phoneMobile) basicLines.push({label:'電話番号（携帯）', value:d.phoneMobile});
+    out.push(renderSection('1. 基本情報', basicLines));
+
+    out.push(renderSymptomSection(d));
+
+    const referralLines = [];
+    if(d.referralCheck) referralLines.push({label:'紹介状持参', value:'あり（病院名：'+(d.referralHospital||'未記入')+'）'});
+    if(d.secondOpinionCheck) referralLines.push({label:'セカンドオピニオン', value:`通院時期：${d.secondOpinionYear||''}年${d.secondOpinionMonth||''}月頃／病院名：${d.secondOpinionHospital||'未記入'}`});
+    const dzChecked = Object.keys(dzLabels).filter(k=>d[k]).map(k=>dzLabels[k]);
+    if(d.dz_retinaCheck) dzChecked.push('網膜の病気（'+(d.dz_retinaText||'未記入')+'）');
+    if(d.dz_otherCheck) dzChecked.push('その他（'+(d.dz_otherText||'未記入')+'）');
+    if(dzChecked.length) referralLines.push({label:'診断されている目の病気', value: dzChecked.join('、')});
+    out.push(renderSection('3. 他院からの紹介・セカンドオピニオン・既往眼疾患', referralLines));
+
+    const examLines = [];
+    if(d.examSymptomOnly) examLines.push({label:'検査希望', value:'症状のみの検査'});
+    if(d.examGeneral) examLines.push({label:'検査希望', value:'眼科一般検査も希望'});
+    out.push(renderSection('4. 本日の検査希望', examLines));
+
+    const sysLines = [];
+    if(d.sys_none){
+      sysLines.push({label:'全身疾患', value:'なし'});
+    } else {
+      if(d.sys_diabetes) sysLines.push({label:'糖尿病', value: d.hba1c ? `HbA1c ${d.hba1c}％` : 'あり'});
+      if(d.sys_hypertension) sysLines.push({label:'高血圧', value:'あり'});
+      if(d.sys_stroke) sysLines.push({label:'脳血管障害', value:'あり'});
+      if(d.sys_otherCheck) sysLines.push({label:'その他', value: d.sys_otherText||'あり'});
+    }
+    out.push(renderSection('5. 全身疾患の有無', sysLines));
+
+    const eyedropLines = [];
+    if(d.eyedrop === 'あり') eyedropLines.push({label:'点眼薬', value:'あり（'+(d.eyedropName||'名称未記入')+'）'});
+    else if(d.eyedrop === 'なし') eyedropLines.push({label:'点眼薬', value:'なし'});
+    out.push(renderSection('6. 現在使用中の点眼薬', eyedropLines));
+
+    const allergyLines = [];
+    if(d.allergy === 'あり') allergyLines.push({label:'アレルギー', value:'あり（'+(d.allergyText||'内容未記入')+'）'});
+    else if(d.allergy === 'なし') allergyLines.push({label:'アレルギー', value:'なし'});
+    out.push(renderSection('7. アレルギーの有無', allergyLines));
+
+    const contactLines = [];
+    if(d.contactToday) contactLines.push({label:'本日のコンタクト装用', value:d.contactToday});
+    out.push(renderSection('8. コンタクトレンズ', contactLines));
+
+    const pregnantLines = [];
+    if(d.pregnant === 'はい') pregnantLines.push({label:'妊娠の可能性', value:'はい（'+(d.pregnantMonths?d.pregnantMonths+'ヶ月':'月数未記入')+'）'});
+    else if(d.pregnant === 'いいえ') pregnantLines.push({label:'妊娠の可能性', value:'いいえ'});
+    if(d.breastfeeding) pregnantLines.push({label:'授乳中', value:'はい'});
+    out.push(renderSection('9. 妊娠・授乳について', pregnantLines));
+
+    const refReasons = Object.keys(refLabels).filter(k=>d[k]).map(k=>refLabels[k]);
+    if(d.ref_otherCheck) refReasons.push('その他（'+(d.ref_otherText||'未記入')+'）');
+    out.push(renderSection('10. 当院受診のきっかけ', refReasons.length ? [{label:'選択項目', value:refReasons.join('、')}] : []));
+
+    const trReasons = Object.keys(trLabels).filter(k=>d[k]).map(k=>trLabels[k]);
+    if(d.tr_otherCheck) trReasons.push('その他（'+(d.tr_otherText||'未記入')+'）');
+    out.push(renderSection('11. 来院の交通手段', trReasons.length ? [{label:'選択項目', value:trReasons.join('、')}] : []));
+
+    document.getElementById('summaryContent').innerHTML = out.join('');
+  }
+
+  document.getElementById('reviewBtn').addEventListener('click', ()=>{
+    buildSummary();
+    document.body.classList.add('reviewing');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    document.body.classList.remove('reviewing');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+  document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+  window.addEventListener('beforeprint', buildSummary);
+
+  // ---- submit (requires a backend endpoint to be configured) ----
+  const SUBMIT_ENDPOINT = ''; // TODO: 送信先（クリニック側で受け取るURL）を設定してください
+  const submitNotice = document.getElementById('submitNotice');
+  function showNotice(msg){
+    submitNotice.textContent = msg;
+    submitNotice.classList.add('show');
+  }
+  document.getElementById('submitBtn').addEventListener('click', ()=>{
+    submitNotice.classList.remove('show');
+    if(!SUBMIT_ENDPOINT){
+      showNotice('送信機能は準備中です。現在は「PDFとして保存」のうえ、受付にご提示いただくか、医院スタッフにご確認ください。');
+      return;
+    }
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = '送信中…';
+    fetch(SUBMIT_ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collectData()) })
+      .then(res=>{ if(!res.ok) throw new Error('送信失敗'); return res; })
+      .then(()=>{
+        document.getElementById('summaryCard').style.display='none';
+        document.querySelector('.review-actions').style.display='none';
+        document.getElementById('submitSuccess').style.display='block';
+        localStorage.removeItem(STORAGE_KEY);
+      })
+      .catch(()=>{
+        showNotice('送信に失敗しました。通信環境をご確認のうえ、再度お試しください。うまくいかない場合は受付スタッフにお声がけください。');
+        btn.disabled=false; btn.textContent='入力内容を送信する';
+      });
+  });
+})();
+</script>
+</body>
+</html>
